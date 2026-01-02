@@ -1,0 +1,50 @@
+services:
+  speech-to-phrase:
+    image: rhasspy/wyoming-speech-to-phrase:latest
+    container_name: speech-to-phrase
+    restart: unless-stopped
+    volumes:
+      - ./models:/models
+      - ./train:/train
+    ports:
+      - "10300:10300"
+    environment:
+      - TZ=America/Chicago
+    command: >
+      --hass-websocket-uri 'ws://192.168.0.244:8123/api/websocket'
+      --hass-token 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjZTQ2NmJmMDFjMTk0ZjZmODc3NGI2MWE0NjBlNzFhZSIsImlhdCI6MTc2Njk5NDkzOSwiZXhwIjoyMDgyMzU0OTM5fQ.hqCmFZPxYOEgVlxmA7V4ifUxpF_60-uUV2NTFPkQkxw'
+      --retrain-on-start
+
+  # whisper:
+  #   container_name: whisper
+  #   image: rhasspy/wyoming-whisper:latest
+  #   restart: unless-stopped
+  #   ports:
+  #     - "10300:10300"
+  #   volumes:
+  #     - ./whisper-data:/data
+  #   command: --model tiny --language en
+
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    container_name: piper
+    restart: unless-stopped
+    volumes:
+      - ./piper_data:/data
+      - /sys/class/drm/
+    ports:
+      - "10200:10200"
+    command: --voice en_US-amy-medium
+
+  openwakeword:
+    image: rhasspy/wyoming-openwakeword:latest
+    container_name: openwakeword
+    restart: unless-stopped
+    volumes:
+      - ./openwakeword:/data
+      - ./openwakeword:/custom
+    ports:
+      - "10400:10400"
+
+    # set that threshold to higher than 0.5 (ex 0.75) for more accurate but less sensitive wake word detection
+    command: --custom-model-dir /custom --preload-model 'hey_jarvis' --threshold 0.2 --debug

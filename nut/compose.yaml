@@ -1,0 +1,20 @@
+services:
+  nut-upsd:
+    image: instantlinux/nut-upsd:latest
+    container_name: nut
+    environment:
+      - TZ=US/Central
+      - API_PASSWORD=nut
+      # Look up your UPS here https://networkupstools.org/stable-hcl.html to
+      # determine which driver to use.
+      # - DRIVER=usbhid-ups
+      # If you want the ups to be named something other than 'ups', set the NAME env variable
+    volumes:
+      - ./etc:/etc/nut
+    devices:
+      # Device numbers are subject to change, so map in the whole bus. NUT
+      # will automatically find the UPS for you.
+      - /dev/bus/usb:/dev/bus/usb
+    ports:
+      - "3493:3493"
+    restart: unless-stopped

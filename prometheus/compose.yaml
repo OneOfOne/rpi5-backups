@@ -1,0 +1,16 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.listen-address=:8125
+    volumes:
+      - ./etc-prom:/etc/prometheus:rw # Mount your config file
+      - prometheus-data:/prometheus # Mount the data volume
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:

@@ -1,0 +1,9 @@
+services:
+  matterbridge:
+    container_name: matterbridge
+    image: luligu/matterbridge:latest
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - "./config:/root/Matterbridge"
+      - "./dotfiles:/root/.matterbridge"
